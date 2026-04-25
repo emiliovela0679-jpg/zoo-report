@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zoológico de León — Evaluación de Impacto Educativo</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --green-900: #173404; --green-800: #27500A; --green-700: #3B6D11;
+    --green-600: #639922; --green-400: #97C459; --green-200: #C0DD97;
+    --green-100: #D4EDA8; --green-50: #EAF3DE;
+    --amber-600: #BA7517; --amber-400: #EF9F27; --amber-100: #FAC775; --amber-50: #FAEEDA;
+    --teal-700: #0F6E56; --teal-600: #0F6E56; --teal-400: #1D9E75;
+    --teal-200: #5DCAA5; --teal-100: #9FE1CB; --teal-50: #E1F5EE;
+    --coral-600: #993C1D; --coral-400: #D85A30; --coral-100: #F5C4B3; --coral-50: #FAECE7;
+    --gray-900: #2C2C2A; --gray-700: #5F5E5A; --gray-500: #888780;
+    --gray-300: #B4B2A9; --gray-100: #D3D1C7; --gray-50: #F1EFE8; --white: #ffffff;
+    --font-display: 'Playfair Display', Georgia, serif;
+    --font-body: 'DM Sans', system-ui, sans-serif;
+  }
+  body { font-family: var(--font-body); background: var(--gray-50); color: var(--gray-900); line-height: 1.6; font-size: 15px; }
+
+  nav { background: var(--green-900); padding: 0; position: sticky; top: 0; z-index: 100; border-bottom: 3px solid var(--green-600); }
+  .nav-inner { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; gap: 0; padding: 0 2rem; }
+  .nav-logo { font-family: var(--font-display); font-size: 15px; color: var(--green-200); padding: 14px 0; margin-right: 2rem; white-space: nowrap; letter-spacing: 0.02em; }
+  .nav-logo span { color: var(--amber-400); }
+  .nav-tabs { display: flex; gap: 0; overflow-x: auto; scrollbar-width: none; }
+  .nav-tabs::-webkit-scrollbar { display: none; }
+  .nav-tab { padding: 14px 18px; font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--green-300, #a8d070); cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -3px; white-space: nowrap; transition: color 0.2s, border-color 0.2s; user-select: none; }
+  .nav-tab:hover { color: var(--white); }
+  .nav-tab.active { color: var(--amber-400); border-bottom-color: var(--amber-400); }
+
+  .page { display: none; max-width: 1100px; margin: 0 auto; padding: 3rem 2rem; }
+  .page.active { display: block; }
+
+  .doc-header { margin-bottom: 3rem; padding-bottom: 2rem; border-bottom: 1px solid var(--gray-100); }
+  .doc-badge { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; padding: 4px 12px; border-radius: 3px; margin-bottom: 1rem; }
+  .badge-green { background: var(--green-50); color: var(--green-700); }
+  .badge-teal { background: var(--teal-50); color: var(--teal-700); }
+  .badge-amber { background: var(--amber-50); color: var(--amber-600); }
+  .badge-coral { background: var(--coral-50); color: var(--coral-600); }
+  .doc-title { font-family: var(--font-display); font-size: 2.2rem; font-weight: 700; color: var(--green-900); line-height: 1.2; margin-bottom: 0.5rem; }
+  .doc-subtitle { font-size: 15px; color: var(--gray-500); font-weight: 400; }
+
+  .section { margin-bottom: 2.5rem; }
+  .section-title { font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--green-700); margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1.5px solid var(--green-100); }
+
+  .metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 2rem; }
+  .metric-card { background: var(--white); border: 1px solid var(--gray-100); border-radius: 10px; padding: 1.2rem; }
+  .metric-label { font-size: 11px; font-weight: 500; color: var(--gray-500); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.4rem; }
+  .metric-value { font-size: 2rem; font-weight: 600; line-height: 1; }
+  .metric-sub { font-size: 12px; color: var(--gray-500); margin-top: 0.3rem; }
+  .mv-green { color: var(--green-700); } .mv-teal { color: var(--teal-400); } .mv-amber { color: var(--amber-600); } .mv-coral { color: var(--coral-400); }
+
+  .bar-row { margin-bottom: 1rem; }
+  .bar-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; }
+  .bar-label span:first-child { color: var(--gray-700); }
+  .bar-label span:last-child { font-weight: 600; color: var(--green-700); }
+  .bar-track { height: 8px; background: var(--gray-100); border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; transition: width 0.8s cubic-bezier(0.4,0,0.2,1); }
+  .bf-green { background: var(--green-600); } .bf-teal { background: var(--teal-400); } .bf-amber { background: var(--amber-400); } .bf-coral { background: var(--coral-400); }
+
+  .insight-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media(max-width: 640px) { .insight-grid { grid-template-columns: 1fr; } }
+  .insight-card { border-radius: 10px; padding: 1.2rem 1.4rem; border: 1px solid transparent; }
+  .ic-green { background: var(--green-50); border-color: var(--green-200); }
+  .ic-amber { background: var(--amber-50); border-color: var(--amber-100); }
+  .ic-teal { background: var(--teal-50); border-color: var(--teal-100); }
+  .ic-coral { background: var(--coral-50); border-color: var(--coral-100); }
+  .ic-icon { font-size: 22px; margin-bottom: 0.5rem; }
+  .ic-title { font-size: 13px; font-weight: 600; margin-bottom: 0.4rem; }
+  .ict-green { color: var(--green-800); } .ict-amber { color: var(--amber-600); } .ict-teal { color: var(--teal-700); } .ict-coral { color: var(--coral-600); }
+  .ic-body { font-size: 13px; color: var(--gray-700); line-height: 1.5; }
+
+  .styled-list { list-style: none; }
+  .styled-list li { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--gray-100); font-size: 14px; color: var(--gray-900); line-height: 1.5; }
+  .styled-list li:last-child { border-bottom: none; }
+  .li-icon { font-size: 16px; flex-shrink: 0; margin-top: 2px; }
+
+  .quote-block { border-left: 4px solid var(--green-400); padding: 1rem 1.5rem; background: var(--green-50); border-radius: 0 10px 10px 0; margin: 1.5rem 0; }
+  .quote-text { font-family: var(--font-display); font-size: 1.1rem; color: var(--green-900); line-height: 1.5; font-style: italic; }
+
+  .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .data-table th { text-align: left; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gray-500); padding: 10px 12px; border-bottom: 1.5px solid var(--gray-100); }
+  .data-table td { padding: 10px 12px; border-bottom: 1px solid var(--gray-100); color: var(--gray-700); }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: var(--gray-50); }
+
+  .chart-wrap { background: var(--white); border: 1px solid var(--gray-100); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; }
+  .chart-title { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gray-500); margin-bottom: 1rem; }
+
+  .rec-list { display: flex; flex-direction: column; gap: 12px; }
+  .rec-card { background: var(--white); border: 1px solid var(--gray-100); border-radius: 10px; padding: 1rem 1.4rem; display: flex; align-items: flex-start; gap: 1rem; }
+  .rec-num { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; min-width: 28px; height: 28px; border-radius: 50%; background: var(--green-800); color: var(--green-100); display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+  .rec-content { flex: 1; }
+  .rec-title { font-size: 14px; font-weight: 600; color: var(--green-900); margin-bottom: 4px; }
+  .rec-body { font-size: 13px; color: var(--gray-700); line-height: 1.5; }
+  .rec-tag { display: inline-block; font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; padding: 2px 8px; border-radius: 3px; margin-top: 6px; }
+  .rt-urgente { background: var(--coral-50); color: var(--coral-600); }
+  .rt-estrategico { background: var(--teal-50); color: var(--teal-700); }
+  .rt-proceso { background: var(--amber-50); color: var(--amber-600); }
+
+  .dashboard-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+  @media(max-width: 700px) { .dashboard-grid { grid-template-columns: 1fr; } }
+  .semaforo-card { background: var(--white); border: 1px solid var(--gray-100); border-radius: 10px; padding: 1.2rem; text-align: center; }
+  .semaforo-dot { width: 48px; height: 48px; border-radius: 50%; margin: 0 auto 0.6rem; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+  .dot-verde { background: var(--green-50); border: 2px solid var(--green-400); }
+  .dot-amarillo { background: var(--amber-50); border: 2px solid var(--amber-400); }
+  .dot-rojo { background: var(--coral-50); border: 2px solid var(--coral-400); }
+  .sem-label { font-size: 12px; font-weight: 600; color: var(--gray-500); letter-spacing: 0.06em; text-transform: uppercase; }
+  .sem-value { font-size: 1.8rem; font-weight: 700; line-height: 1; margin: 4px 0; }
+  .sem-desc { font-size: 12px; color: var(--gray-500); }
+  .sv-verde { color: var(--green-700); } .sv-amarillo { color: var(--amber-600); } .sv-rojo { color: var(--coral-600); }
+
+  .animal-list { background: var(--white); border: 1px solid var(--gray-100); border-radius: 12px; overflow: hidden; }
+  .animal-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--gray-100); }
+  .animal-item:last-child { border-bottom: none; }
+  .animal-rank { font-size: 12px; font-weight: 700; color: var(--amber-600); min-width: 20px; }
+  .animal-name { flex: 1; font-size: 14px; font-weight: 500; color: var(--gray-900); }
+  .animal-score { font-size: 13px; font-weight: 600; color: var(--green-700); background: var(--green-50); padding: 2px 10px; border-radius: 20px; }
+
+  .word-cloud { background: var(--white); border: 1px solid var(--gray-100); border-radius: 12px; padding: 1.5rem; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; min-height: 120px; }
+  .wc-word { border-radius: 5px; font-weight: 500; line-height: 1; padding: 6px 12px; }
+
+  footer { background: var(--green-900); color: var(--green-200); padding: 2rem; text-align: center; font-size: 12px; margin-top: 4rem; letter-spacing: 0.04em; }
+  footer strong { color: var(--amber-400); }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="nav-logo">🦁 Zoológico de <span>León</span></div>
+    <div class="nav-tabs">
+      <div class="nav-tab active" onclick="showPage('doc1', this)">Análisis</div>
+      <div class="nav-tab" onclick="showPage('doc2', this)">Interpretación</div>
+      <div class="nav-tab" onclick="showPage('doc3', this)">Recomendaciones</div>
+      <div class="nav-tab" onclick="showPage('doc4', this)">Cierre</div>
+      <div class="nav-tab" onclick="showPage('dashboard', this)">Dashboard</div>
+    </div>
+  </div>
+</nav>
+
+<!-- DOC 1 -->
+<div class="page active" id="doc1">
+  <div class="doc-header">
+    <div class="doc-badge badge-green">Documento 1 · Análisis Estadístico</div>
+    <h1 class="doc-title">Radiografía de la Experiencia Educativa</h1>
+    <p class="doc-subtitle">Zoológico de León · Evaluación de Impacto · Enero – Abril 2026</p>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Resumen ejecutivo</div>
+    <ul class="styled-list">
+      <li><span class="li-icon">📋</span><span><strong>1,000 encuestas</strong> aplicadas en 3 segmentos: Escolares (7–12), Niños pequeños (3–7) y Visita General de Interacciones.</span></li>
+      <li><span class="li-icon">📈</span><span>El puntaje de <strong>aprendizaje más alto</strong> se registra en el segmento escolar con <strong>4.53 / 5</strong>.</span></li>
+      <li><span class="li-icon">⚡</span><span>La <strong>satisfacción general</strong> en estaciones interactivas promedia <strong>3.55 / 5</strong> — margen de mejora claro.</span></li>
+      <li><span class="li-icon">🔴</span><span>El <strong>mensaje de conservación</strong> obtiene el puntaje más bajo del estudio: <strong>3.50 / 5</strong>.</span></li>
+      <li><span class="li-icon">🌟</span><span>Los <strong>Periquitos y el Ranchito</strong> lideran el feedback positivo de interacción animal.</span></li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Métricas clave por segmento</div>
+    <div class="metric-grid">
+      <div class="metric-card">
+        <div class="metric-label">Aprendizaje · Escolares</div>
+        <div class="metric-value mv-green">4.53</div>
+        <div class="metric-sub">Máximo del estudio</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Gusto · Escolares</div>
+        <div class="metric-value mv-teal">4.42</div>
+        <div class="metric-sub">Alta fidelización</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Satisfacción General</div>
+        <div class="metric-value mv-amber">3.55</div>
+        <div class="metric-sub">Interacciones y estaciones</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Msg. Conservación</div>
+        <div class="metric-value mv-coral">3.50</div>
+        <div class="metric-sub">Área crítica de mejora</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Comparativa de aprendizaje por segmento</div>
+    <div class="chart-wrap">
+      <div class="chart-title">Indicadores de experiencia educativa — escala 1–5</div>
+      <div style="position:relative;width:100%;height:280px;">
+        <canvas id="barChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Detalle de indicadores por segmento</div>
+    <table class="data-table">
+      <thead>
+        <tr><th>Indicador</th><th>Segmento</th><th>Puntaje</th><th>Estado</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Aprendizaje</td><td>Escolares (7–12)</td><td><strong>4.53 / 5</strong></td><td style="color:var(--green-700)">● Excelente</td></tr>
+        <tr><td>Gusto general</td><td>Escolares (7–12)</td><td>4.42 / 5</td><td style="color:var(--green-700)">● Excelente</td></tr>
+        <tr><td>Diversión</td><td>Escolares (7–12)</td><td>3.89 / 5</td><td style="color:var(--teal-400)">● Bueno</td></tr>
+        <tr><td>Claridad de guías</td><td>Niños (3–7)</td><td>4.22 / 5</td><td style="color:var(--green-700)">● Excelente</td></tr>
+        <tr><td>Gusto general</td><td>Niños (3–7)</td><td>4.09 / 5</td><td style="color:var(--teal-400)">● Bueno</td></tr>
+        <tr><td>Volvería a participar</td><td>Niños (3–7)</td><td>3.67 / 5</td><td style="color:var(--amber-600)">● Regular</td></tr>
+        <tr><td>Experiencia satisfactoria</td><td>General</td><td>3.55 / 5</td><td style="color:var(--amber-600)">● Regular</td></tr>
+        <tr><td>Seguridad</td><td>General</td><td>3.59 / 5</td><td style="color:var(--amber-600)">● Regular</td></tr>
+        <tr><td>Mensaje de conservación</td><td>General</td><td><strong>3.50 / 5</strong></td><td style="color:var(--coral-400)">● Crítico</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Evaluación del personal — Radar de competencias</div>
+    <div class="chart-wrap">
+      <div class="chart-title">Dominio temático · Trato al visitante · Claridad comunicativa</div>
+      <div style="position:relative;width:100%;max-width:400px;height:300px;margin:0 auto;">
+        <canvas id="radarChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DOC 2 -->
+<div class="page" id="doc2">
+  <div class="doc-header">
+    <div class="doc-badge badge-teal">Documento 2 · Interpretación Estratégica</div>
+    <h1 class="doc-title">Lectura Estratégica de Resultados</h1>
+    <p class="doc-subtitle">¿Qué nos dicen los números? · Análisis de fondo · Enero – Abril 2026</p>
+  </div>
+
+  <div class="quote-block">
+    <p class="quote-text">"El visitante se divierte y se siente seguro, pero el mensaje verde se diluye en la experiencia."</p>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Fortalezas detectadas</div>
+    <div class="insight-grid">
+      <div class="insight-card ic-green">
+        <div class="ic-icon">✔</div>
+        <div class="ic-title ict-green">Impacto educativo en escolares</div>
+        <div class="ic-body">El puntaje de aprendizaje (4.53) es sobresaliente. El contacto animal en esta edad produce retención alta de conocimientos.</div>
+      </div>
+      <div class="insight-card ic-teal">
+        <div class="ic-icon">✔</div>
+        <div class="ic-title ict-teal">Lenguaje comprensible para infantes</div>
+        <div class="ic-body">Los guías logran comunicar con claridad al segmento 3–7 años (4.22). El vocabulario adaptado es un activo del equipo.</div>
+      </div>
+      <div class="insight-card ic-green">
+        <div class="ic-icon">✔</div>
+        <div class="ic-title ict-green">Animales estrella bien identificados</div>
+        <div class="ic-body">Los Periquitos y el Ranchito generan experiencias memorables. Son el ancla emocional del recorrido interactivo.</div>
+      </div>
+      <div class="insight-card ic-teal">
+        <div class="ic-icon">✔</div>
+        <div class="ic-title ict-teal">Seguridad percibida aceptable</div>
+        <div class="ic-body">La percepción de seguridad (3.59) no es crítica, aunque tiene espacio para crecer antes de convertirse en riesgo reputacional.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Oportunidades y alertas</div>
+    <div class="insight-grid">
+      <div class="insight-card ic-amber">
+        <div class="ic-icon">⚠</div>
+        <div class="ic-title ict-amber">Mensaje de conservación débil</div>
+        <div class="ic-body">Con 3.50 / 5, es el indicador más bajo del estudio. El visitante vive la experiencia, pero no internaliza el "por qué" ecológico.</div>
+      </div>
+      <div class="insight-card ic-amber">
+        <div class="ic-icon">⚠</div>
+        <div class="ic-title ict-amber">Baja fidelización en niños pequeños</div>
+        <div class="ic-body">"Volvería a participar" cae a 3.67 en el segmento 3–7. La primera impresión es buena, pero no genera deseo de regreso.</div>
+      </div>
+      <div class="insight-card ic-coral">
+        <div class="ic-icon">⚠</div>
+        <div class="ic-title ict-coral">Diversión subestimada en escolares</div>
+        <div class="ic-body">Los escolares aprenden bien (4.53) pero la diversión baja a 3.89. El aprendizaje no se está viviendo como juego aún.</div>
+      </div>
+      <div class="insight-card ic-coral">
+        <div class="ic-icon">⚠</div>
+        <div class="ic-title ict-coral">Brecha entre aprendizaje y acción</div>
+        <div class="ic-body">El conocimiento se adquiere, pero no se traduce en conducta proconservación. Falta el puente entre "saber" y "hacer".</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Interpretación por segmento</div>
+    <ul class="styled-list">
+      <li><span class="li-icon">🎒</span><span><strong>Escolares (7–12):</strong> Son el segmento de mayor impacto educativo. El recorrido funciona como aula en exterior. Potencial altísimo para programas de seguimiento.</span></li>
+      <li><span class="li-icon">🧸</span><span><strong>Niños pequeños (3–7):</strong> La comunicación oral es efectiva. Sin embargo, la experiencia no genera el "quiero volver". Falta un elemento de vínculo emocional más duradero.</span></li>
+      <li><span class="li-icon">👥</span><span><strong>Interacciones generales:</strong> El visitante promedio disfruta pero no reflexiona. La señalética y el discurso no están anclando el mensaje de conservación con suficiente fuerza.</span></li>
+      <li><span class="li-icon">📊</span><span><strong>Resumen sistémico:</strong> El Zoológico enseña bien a quien ya está dispuesto a aprender (escolares). El reto es convertir la diversión del visitante casual en conciencia real.</span></li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Mapa de prioridades estratégicas</div>
+    <div class="chart-wrap">
+      <div class="chart-title">Nivel actual vs. Potencial de mejora — indicadores clave</div>
+      <div style="position:relative;width:100%;height:260px;">
+        <canvas id="horizontalBar"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DOC 3 -->
+<div class="page" id="doc3">
+  <div class="doc-header">
+    <div class="doc-badge badge-amber">Documento 3 · Conclusiones y Recomendaciones</div>
+    <h1 class="doc-title">Hoja de Ruta para la Mejora de la Experiencia</h1>
+    <p class="doc-subtitle">Conclusiones accionables · Prioridades Enero – Abril 2026</p>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Conclusiones principales</div>
+    <ul class="styled-list">
+      <li><span class="li-icon">🦜</span><span><strong>El contacto animal potencia el aprendizaje.</strong> Los animales interactivos (Periquitos, Ranchito) son el detonador emocional del conocimiento. La experiencia táctil eleva la retención más que cualquier cartel informativo.</span></li>
+      <li><span class="li-icon">📚</span><span><strong>El mensaje de conservación se diluye en la práctica.</strong> Aunque los puntajes educativos son altos, el componente ecológico (3.50) no llega al visitante con la misma fuerza. El conocimiento se adquiere, el compromiso no.</span></li>
+      <li><span class="li-icon">🔄</span><span><strong>La fidelización temprana es el eslabón débil.</strong> Los niños de 3–7 años disfrutan la visita, pero la baja intención de regreso (3.67) indica que la experiencia no deja una marca emocional suficientemente fuerte para generar hábito.</span></li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Recomendaciones accionables</div>
+    <div class="rec-list">
+      <div class="rec-card">
+        <div class="rec-num">01</div>
+        <div class="rec-content">
+          <div class="rec-title">Capacitación en Storytelling para guías</div>
+          <div class="rec-body">Implementar taller de 8 horas enfocado en narrativa de conservación. El guía debe pasar de "informar" a "contar una historia" donde el animal es protagonista y el niño es el héroe que puede salvarlo.</div>
+          <span class="rec-tag rt-urgente">Urgente</span>
+        </div>
+      </div>
+      <div class="rec-card">
+        <div class="rec-num">02</div>
+        <div class="rec-content">
+          <div class="rec-title">Rediseño de señalética de conservación</div>
+          <div class="rec-body">Sustituir texto denso por infografías visuales bilingües. Incluir un dato de impacto humano por cada especie ("Tu basura puede dañar a este animal"). Posicionar en los 3 puntos de mayor tráfico.</div>
+          <span class="rec-tag rt-urgente">Urgente</span>
+        </div>
+      </div>
+      <div class="rec-card">
+        <div class="rec-num">03</div>
+        <div class="rec-content">
+          <div class="rec-title">Programa de Pasaporte del Explorador (3–7 años)</div>
+          <div class="rec-body">Crear un pasaporte coleccionable que el niño sella en cada estación. Al completarlo, recibe un diploma de "Guardián del Zoológico". Eleva fidelización y retorno familiar.</div>
+          <span class="rec-tag rt-estrategico">Estratégico</span>
+        </div>
+      </div>
+      <div class="rec-card">
+        <div class="rec-num">04</div>
+        <div class="rec-content">
+          <div class="rec-title">Módulo de Juego Activo en área escolar</div>
+          <div class="rec-body">Integrar 1 actividad lúdica por estación (trivia, mímica animal, reto de identificación). Busca cerrar la brecha entre aprendizaje (4.53) y diversión (3.89) en el segmento de 7–12 años.</div>
+          <span class="rec-tag rt-estrategico">Estratégico</span>
+        </div>
+      </div>
+      <div class="rec-card">
+        <div class="rec-num">05</div>
+        <div class="rec-content">
+          <div class="rec-title">Protocolo de Cierre de Conservación</div>
+          <div class="rec-body">Al finalizar cada recorrido, el guía realiza un "minuto de compromisos": cada visitante dice 1 acción que puede hacer para ayudar a los animales. Ancla el mensaje ecológico con conducta real.</div>
+          <span class="rec-tag rt-proceso">Proceso</span>
+        </div>
+      </div>
+      <div class="rec-card">
+        <div class="rec-num">06</div>
+        <div class="rec-content">
+          <div class="rec-title">Evaluación continua estandarizada</div>
+          <div class="rec-body">Implementar la encuesta digital (QR) como proceso permanente. Establecer metas: Conservación ≥ 4.0, Fidelización ≥ 4.0, Diversión escolar ≥ 4.2 para el siguiente ciclo.</div>
+          <span class="rec-tag rt-proceso">Proceso</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Metas propuestas para el próximo ciclo</div>
+    <div class="metric-grid">
+      <div class="metric-card">
+        <div class="metric-label">Meta · Conservación</div>
+        <div class="metric-value mv-green">4.0</div>
+        <div class="metric-sub">Actual: 3.50 · +0.5</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Meta · Fidelización</div>
+        <div class="metric-value mv-teal">4.0</div>
+        <div class="metric-sub">Actual: 3.67 · +0.33</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Meta · Diversión</div>
+        <div class="metric-value mv-amber">4.2</div>
+        <div class="metric-sub">Actual: 3.89 · +0.31</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Meta · Satisfacción</div>
+        <div class="metric-value mv-coral">4.0</div>
+        <div class="metric-sub">Actual: 3.55 · +0.45</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DOC 4 -->
+<div class="page" id="doc4">
+  <div class="doc-header">
+    <div class="doc-badge badge-coral">Documento 4 · Cierre de Proyecto</div>
+    <h1 class="doc-title">Informe de Entrega: Evaluación de Impacto Educativo</h1>
+    <p class="doc-subtitle">Servicio Social II · Enero – Abril 2026 · Zoológico de León</p>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Sugerencias más frecuentes de los visitantes</div>
+    <div class="rec-list">
+      <div class="rec-card">
+        <div class="rec-num">☀</div>
+        <div class="rec-content">
+          <div class="rec-title">Falta de zonas de sombra</div>
+          <div class="rec-body">Muchos visitantes señalaron incomodidad por la exposición al sol durante los recorridos, especialmente en horarios de media mañana. Se recomienda instalar estructuras de sombra (pérgolas, toldos o árboles estratégicos) en las áreas de mayor tránsito y espera.</div>
+          <span class="rec-tag rt-urgente">Alta frecuencia</span>
+        </div>
+      </div>
+      <div class="rec-card">
+        <div class="rec-num">🕐</div>
+        <div class="rec-content">
+          <div class="rec-title">Más tiempo con los animales</div>
+          <div class="rec-body">Los visitantes expresaron que el tiempo asignado en las estaciones de interacción resulta insuficiente, especialmente en el segmento de niños pequeños. Se sugiere revisar la logística del recorrido para ampliar los tiempos de contacto en las estaciones más populares.</div>
+          <span class="rec-tag rt-urgente">Alta frecuencia</span>
+        </div>
+      </div>
+      <div class="rec-card">
+        <div class="rec-num">🌽</div>
+        <div class="rec-content">
+          <div class="rec-title">Mayor cantidad de alimento para los animales</div>
+          <div class="rec-body">Varios grupos reportaron que el alimento disponible para ofrecer a los animales se agotó durante su experiencia, generando frustración, especialmente en grupos escolares. Se propone revisar el stock por turno y considerar una venta adicional de porciones en sitio.</div>
+          <span class="rec-tag rt-estrategico">Alta frecuencia</span>
+        </div>
+      </div>
+      <div class="rec-card">
+        <div class="rec-num">💬</div>
+        <div class="rec-content">
+          <div class="rec-title">Falta de información sobre cada animal</div>
+          <div class="rec-body">Una parte significativa de los visitantes indicó que los guías no explicaron datos relevantes sobre las especies durante la interacción (origen, dieta, estado de conservación). Se recomienda un guión mínimo obligatorio de 3 datos por animal en cada estación.</div>
+          <span class="rec-tag rt-urgente">Alta frecuencia</span>
+        </div>
+      </div>
+      <div class="rec-card">
+        <div class="rec-num">💳</div>
+        <div class="rec-content">
+          <div class="rec-title">Pagos con tarjeta</div>
+          <div class="rec-body">Numerosos visitantes manifestaron la necesidad de contar con terminales de pago con tarjeta de crédito/débito, tanto en taquilla como en los puestos de alimento y souvenirs. La falta de esta opción genera una barrera de acceso y reduce el gasto promedio por visita.</div>
+          <span class="rec-tag rt-estrategico">Alta frecuencia</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Alcance del servicio social II</div>
+    <ul class="styled-list">
+      <li><span class="li-icon">📐</span><span><strong>Diseño metodológico:</strong> Creación de 3 instrumentos de evaluación diferenciados por grupo de edad y tipo de experiencia.</span></li>
+      <li><span class="li-icon">📊</span><span><strong>Levantamiento de datos:</strong> Aplicación de 1,000 encuestas en campo, captura digital y limpieza de base de datos.</span></li>
+      <li><span class="li-icon">🔬</span><span><strong>Análisis estadístico:</strong> Cálculo de promedios ponderados, análisis comparativo entre segmentos e identificación de áreas críticas.</span></li>
+      <li><span class="li-icon">📝</span><span><strong>Documentación ejecutiva:</strong> Producción de 4 documentos estratégicos + dashboard visual para la dirección del Zoológico.</span></li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Beneficios entregados a la institución</div>
+    <div class="insight-grid">
+      <div class="insight-card ic-green">
+        <div class="ic-icon">🎯</div>
+        <div class="ic-title ict-green">Datos para toma de decisiones</div>
+        <div class="ic-body">Por primera vez, el Zoológico cuenta con métricas cuantitativas de impacto educativo por segmento etario. Base sólida para asignación de recursos y diseño de programas.</div>
+      </div>
+      <div class="insight-card ic-teal">
+        <div class="ic-icon">⚙️</div>
+        <div class="ic-title ict-teal">Estandarización del proceso de evaluación</div>
+        <div class="ic-body">Los instrumentos y protocolos quedan documentados y replicables. El equipo interno puede aplicar la misma evaluación en futuros ciclos sin depender de consultoría externa.</div>
+      </div>
+      <div class="insight-card ic-amber">
+        <div class="ic-icon">📡</div>
+        <div class="ic-title ict-amber">Identificación de animales embajadores</div>
+        <div class="ic-body">Los datos señalan con precisión qué animales generan mayor impacto emocional y educativo. Permite focalizar inversión en mantenimiento, entrenamiento y comunicación.</div>
+      </div>
+      <div class="insight-card ic-coral">
+        <div class="ic-icon">🗺️</div>
+        <div class="ic-title ict-coral">Hoja de ruta de mejora</div>
+        <div class="ic-body">6 recomendaciones priorizadas con nivel de urgencia, objetivo específico y métricas de seguimiento. El equipo directivo puede iniciar implementación inmediata.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">El Zoológico como aula viva</div>
+    <div class="quote-block">
+      <p class="quote-text">"Un zoológico no es un lugar donde se muestran animales. Es el espacio donde una generación decide si la naturaleza importa o no. Los datos confirman que este Zoológico ya está cambiando mentes. El siguiente paso es cambiar corazones."</p>
+    </div>
+    <p style="font-size:14px;color:var(--gray-700);line-height:1.7;margin-top:1rem;">
+      Los resultados de las <strong>1,000 encuestas aplicadas</strong> demuestran que el <strong>Zoológico de León</strong> opera con un impacto educativo real y medible.
+      El puntaje de aprendizaje en escolares (4.53/5) lo coloca entre las mejores experiencias educativas no formales de la región.
+      La oportunidad de fortalecer el <strong>mensaje de conservación</strong> no es una debilidad — es la próxima frontera de excelencia.
+    </p>
+    <p style="font-size:14px;color:var(--gray-700);line-height:1.7;margin-top:1rem;">
+      Este proyecto de Servicio Social II concluye con la certeza de haber generado valor institucional tangible:
+      herramientas, datos y dirección estratégica para que el Zoológico de León siga siendo — y sea más que nunca —
+      <strong>el aula más viva de Guanajuato</strong>.
+    </p>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Datos del proyecto</div>
+    <table class="data-table">
+      <tbody>
+        <tr><td style="color:var(--gray-500);width:180px;">Institución</td><td><strong>Zoológico de León, Guanajuato</strong></td></tr>
+        <tr><td style="color:var(--gray-500);">Proyecto</td><td>Evaluación de Impacto de Programas Educativos</td></tr>
+        <tr><td style="color:var(--gray-500);">Modalidad</td><td>Servicio Social II</td></tr>
+        <tr><td style="color:var(--gray-500);">Muestra</td><td>1,000 encuestas · 3 segmentos · múltiples visitas</td></tr>
+        <tr><td style="color:var(--gray-500);">Entregables</td><td>4 documentos estratégicos + Dashboard visual</td></tr>
+        <tr><td style="color:var(--gray-500);">Temporada</td><td>Enero – Abril 2026</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="page" id="dashboard">
+  <div class="doc-header">
+    <div class="doc-badge badge-green">Dashboard · One-Pager</div>
+    <h1 class="doc-title">Vista Ejecutiva de Resultados</h1>
+    <p class="doc-subtitle">Indicadores clave · Resumen visual · Enero – Abril 2026 · 1,000 encuestas</p>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Semáforo de indicadores</div>
+    <div class="dashboard-grid">
+      <div class="semaforo-card">
+        <div class="semaforo-dot dot-verde">🟢</div>
+        <div class="sem-label">Aprendizaje</div>
+        <div class="sem-value sv-verde">4.53</div>
+        <div class="sem-desc">Escolares 7–12 · Óptimo</div>
+      </div>
+      <div class="semaforo-card">
+        <div class="semaforo-dot dot-verde">🟢</div>
+        <div class="sem-label">Claridad guías</div>
+        <div class="sem-value sv-verde">4.22</div>
+        <div class="sem-desc">Niños 3–7 · Óptimo</div>
+      </div>
+      <div class="semaforo-card">
+        <div class="semaforo-dot dot-amarillo">🟡</div>
+        <div class="sem-label">Seguridad</div>
+        <div class="sem-value sv-amarillo">3.59</div>
+        <div class="sem-desc">General · Atención</div>
+      </div>
+      <div class="semaforo-card">
+        <div class="semaforo-dot dot-amarillo">🟡</div>
+        <div class="sem-label">Satisfacción</div>
+        <div class="sem-value sv-amarillo">3.55</div>
+        <div class="sem-desc">Interacciones · Atención</div>
+      </div>
+      <div class="semaforo-card">
+        <div class="semaforo-dot dot-amarillo">🟡</div>
+        <div class="sem-label">Fidelización</div>
+        <div class="sem-value sv-amarillo">3.67</div>
+        <div class="sem-desc">Niños 3–7 · Atención</div>
+      </div>
+      <div class="semaforo-card">
+        <div class="semaforo-dot dot-rojo">🔴</div>
+        <div class="sem-label">Conservación</div>
+        <div class="sem-value sv-rojo">3.50</div>
+        <div class="sem-desc">General · Crítico</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:2rem;">
+    <div>
+      <div class="section-title">Top animales con mejor feedback</div>
+      <div class="animal-list">
+        <div class="animal-item">
+          <div class="animal-rank">#1</div>
+          <div style="font-size:20px;">🦜</div>
+          <div class="animal-name">Periquitos</div>
+          <div class="animal-score">3.8 / 5</div>
+        </div>
+        <div class="animal-item">
+          <div class="animal-rank">#2</div>
+          <div style="font-size:20px;">🐄</div>
+          <div class="animal-name">Ranchito</div>
+          <div class="animal-score">3.6 / 5</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="section-title">Indicadores de progreso</div>
+      <div style="background:var(--white);border:1px solid var(--gray-100);border-radius:12px;padding:1.2rem;">
+        <div class="bar-row">
+          <div class="bar-label"><span>Aprendizaje escolar</span><span>4.53 / 5</span></div>
+          <div class="bar-track"><div class="bar-fill bf-green" style="width:90.6%"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label"><span>Claridad de guías</span><span>4.22 / 5</span></div>
+          <div class="bar-track"><div class="bar-fill bf-teal" style="width:84.4%"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label"><span>Diversión</span><span>3.89 / 5</span></div>
+          <div class="bar-track"><div class="bar-fill bf-teal" style="width:77.8%"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label"><span>Fidelización 3–7</span><span>3.67 / 5</span></div>
+          <div class="bar-track"><div class="bar-fill bf-amber" style="width:73.4%"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label"><span>Satisfacción general</span><span>3.55 / 5</span></div>
+          <div class="bar-track"><div class="bar-fill bf-amber" style="width:71%"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label"><span>Mensaje conservación</span><span>3.50 / 5</span></div>
+          <div class="bar-track"><div class="bar-fill bf-coral" style="width:70%"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Nube de conceptos aprendidos</div>
+    <div class="word-cloud">
+      <span class="wc-word" style="font-size:28px;background:var(--green-50);color:var(--green-800);">Conservación</span>
+      <span class="wc-word" style="font-size:24px;background:var(--amber-50);color:var(--amber-600);">León</span>
+      <span class="wc-word" style="font-size:22px;background:var(--teal-50);color:var(--teal-700);">Jirafa</span>
+      <span class="wc-word" style="font-size:20px;background:var(--green-50);color:var(--green-700);">Hábitat</span>
+      <span class="wc-word" style="font-size:18px;background:var(--coral-50);color:var(--coral-600);">Extinción</span>
+      <span class="wc-word" style="font-size:26px;background:var(--green-50);color:var(--green-800);">Naturaleza</span>
+      <span class="wc-word" style="font-size:16px;background:var(--amber-50);color:var(--amber-600);">Ecosistema</span>
+      <span class="wc-word" style="font-size:20px;background:var(--teal-50);color:var(--teal-700);">Periquito</span>
+      <span class="wc-word" style="font-size:15px;background:var(--gray-50);color:var(--gray-700);">Alimentación</span>
+      <span class="wc-word" style="font-size:22px;background:var(--green-50);color:var(--green-700);">Biodiversidad</span>
+      <span class="wc-word" style="font-size:17px;background:var(--coral-50);color:var(--coral-600);">Amenazas</span>
+      <span class="wc-word" style="font-size:16px;background:var(--amber-50);color:var(--amber-600);">Cuidado</span>
+      <span class="wc-word" style="font-size:24px;background:var(--green-50);color:var(--green-800);">Animales</span>
+      <span class="wc-word" style="font-size:14px;background:var(--gray-50);color:var(--gray-700);">Ranchito</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Resumen de acción inmediata</div>
+    <div class="insight-grid">
+      <div class="insight-card ic-coral">
+        <div class="ic-icon">🔴</div>
+        <div class="ic-title ict-coral">Prioridad 1 — Esta semana</div>
+        <div class="ic-body">Rediseñar el guión de cierre de cada visita para incluir el mensaje de conservación de forma explícita y emocional.</div>
+      </div>
+      <div class="insight-card ic-amber">
+        <div class="ic-icon">🟡</div>
+        <div class="ic-title ict-amber">Prioridad 2 — Este mes</div>
+        <div class="ic-body">Taller de Storytelling para guías + nueva señalética en los 3 puntos de mayor tráfico.</div>
+      </div>
+      <div class="insight-card ic-teal">
+        <div class="ic-icon">🟢</div>
+        <div class="ic-title ict-teal">Prioridad 3 — Este trimestre</div>
+        <div class="ic-body">Lanzamiento del Pasaporte del Explorador para el segmento 3–7 años y actividades lúdicas para escolares.</div>
+      </div>
+      <div class="insight-card ic-green">
+        <div class="ic-icon">📈</div>
+        <div class="ic-title ict-green">Seguimiento — Próximo ciclo</div>
+        <div class="ic-body">Implementar encuesta QR permanente. Meta: todos los indicadores ≥ 4.0 para el siguiente informe.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <strong>Zoológico de León</strong> · Evaluación de Impacto Educativo · Servicio Social II · Enero – Abril 2026<br>
+  <span style="opacity:0.6;font-size:11px;margin-top:4px;display:block;">Documento de uso institucional · Análisis estadístico · 1,000 encuestas · 3 segmentos de edad</span>
+</footer>
+
+<script>
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+}
+
+new Chart(document.getElementById('barChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Aprendizaje\nEscolares','Gusto\nEscolares','Claridad\nGuías 3-7','Gusto\nNiños 3-7','Diversión\nEscolares','Volvería\n3-7 años','Seguridad\nGeneral','Satisfacción\nGeneral','Conservación\nGeneral'],
+    datasets: [{
+      label: 'Puntaje (sobre 5)',
+      data: [4.53, 4.42, 4.22, 4.09, 3.89, 3.67, 3.59, 3.55, 3.50],
+      backgroundColor: ['#639922','#639922','#1D9E75','#1D9E75','#1D9E75','#EF9F27','#EF9F27','#EF9F27','#D85A30'],
+      borderRadius: 5,
+      borderSkipped: false,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ' ' + ctx.parsed.y.toFixed(2) + ' / 5' } } },
+    scales: {
+      y: { min: 3, max: 5, ticks: { stepSize: 0.5, color: '#888780', font: { size: 11 } }, grid: { color: 'rgba(0,0,0,0.05)' } },
+      x: { ticks: { color: '#888780', font: { size: 10 }, autoSkip: false, maxRotation: 0 }, grid: { display: false } }
+    }
+  }
+});
+
+new Chart(document.getElementById('radarChart'), {
+  type: 'radar',
+  data: {
+    labels: ['Dominio\ntemático','Trato al\nvisitante','Claridad\ncomunicativa'],
+    datasets: [
+      { label: 'Escolares', data: [4.1, 4.3, 4.2], backgroundColor: 'rgba(99,153,34,0.15)', borderColor: '#639922', borderWidth: 2, pointBackgroundColor: '#639922', pointRadius: 5 },
+      { label: 'General', data: [3.8, 3.9, 3.7], backgroundColor: 'rgba(239,159,39,0.15)', borderColor: '#EF9F27', borderWidth: 2, pointBackgroundColor: '#EF9F27', pointRadius: 5 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: true, position: 'bottom', labels: { color: '#5F5E5A', font: { size: 11 }, usePointStyle: true, pointStyleWidth: 10 } } },
+    scales: { r: { min: 2.5, max: 5, ticks: { stepSize: 0.5, color: '#888780', font: { size: 9 }, backdropColor: 'transparent' }, grid: { color: 'rgba(0,0,0,0.08)' }, pointLabels: { color: '#5F5E5A', font: { size: 11 } } } }
+  }
+});
+
+new Chart(document.getElementById('horizontalBar'), {
+  type: 'bar',
+  data: {
+    labels: ['Aprendizaje escolar','Gusto escolar','Claridad guías','Gusto niños 3–7','Diversión escolar','Fidelización 3–7','Seguridad general','Satisfacción gral.','Conservación gral.'],
+    datasets: [{
+      label: 'Puntaje actual',
+      data: [4.53, 4.42, 4.22, 4.09, 3.89, 3.67, 3.59, 3.55, 3.50],
+      backgroundColor: ['#639922','#639922','#1D9E75','#1D9E75','#1D9E75','#EF9F27','#EF9F27','#EF9F27','#D85A30'],
+      borderRadius: 4, borderSkipped: false,
+    }]
+  },
+  options: {
+    indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ' ' + ctx.parsed.x.toFixed(2) + ' / 5' } } },
+    scales: {
+      x: { min: 3, max: 5, ticks: { stepSize: 0.5, color: '#888780', font: { size: 11 } }, grid: { color: 'rgba(0,0,0,0.05)' } },
+      y: { ticks: { color: '#5F5E5A', font: { size: 12 }, autoSkip: false }, grid: { display: false } }
+    }
+  }
+});
+</script>
+</body>
+</html>
